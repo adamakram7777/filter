@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="style.css"> 
+  <title>darkprogrammer.212wkta3</title>
+</head>
+<body> 
+
+  <div class="container">
+    <div class="img">
+      <div class="img-box">
+        <img id="img">
+        <canvas id="canvas"></canvas>
+      </div>
+
+      <div class="upload">
+
+        <label for="upload">Upload</label>
+        <input type="file" id="upload">
+        
+      </div>
+
+    </div>
+
+    <div class="filters">
+      <ul>
+        <li>
+          <label for="saturate">Saturate</label>
+          <input type="range" id="saturate" min="0" value="100" max="200" >
+        </li>
+        <li>
+          <label for="contrast">Contrast</label>
+          <input type="range" id="contrast" min="0" value="100" max="200" >
+        </li>
+        <li>
+          <label for="brightness">Brightness</label>
+          <input type="range" id="brightness" min="0" value="100" max="200" >
+        </li>
+        <li>
+          <label for="sepia">Sepia</label>
+          <input type="range" id="sepia" min="0" value="0" max="200" >
+        </li>
+        <li>
+          <label for="grayscale">Grayscale</label>
+          <input type="range" id="grayscale" min="0" step="0.1" value="0" max="1" >
+        </li>
+        <li>
+          <label for="blur">Blur</label>
+          <input type="range" id="blur" step="0.1" min="0" value="0" max="10" >
+        </li>
+        <li>
+          <label for="hue-rotate">Hue Rotate</label>
+          <input type="range" id="hue-rotate" min="0" value="0" max="350" >
+        </li>
+        <li>
+          <a download="image" id="dowenload">Dowenload</a>
+          <span onclick="resetValue()">Reset</span>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+
+  <style>
+    *{
+        margin: 0;
+        padding: 0;
+        font-family: sans-serif;
+    }
+    body{
+        background: #333;
+    }
+    .container{
+        background: #222;
+        width: 80vw;
+        margin: auto;
+        padding: 20px;
+        border-radius: 10px;
+        display: grid;
+        grid-template-columns: 5fr 3fr;
+    }
+    .img{
+        display: flex;
+        flex-direction: column;
+        gap: 50px;
+        justify-content: center;
+        align-items: center;
+    }
+    .img img , canvas{
+        max-width: 45vw ;
+        min-width: 60vh ;
+    }
+    .upload input{
+        display: none;
+    }
+    .upload label{
+        color: #fff;
+        border: 2px #fff dashed;
+        padding: 8px  20px;
+        cursor: pointer;
+    }
+    .filters ul , .filters ul li{
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+        direction: rtl;
+    }
+    .filters ul li label{
+        color: #fff;
+    }
+    .filters ul li:last-child{
+        flex-direction: row;
+        justify-content: space-around;
+    }
+    .filters ul li a , span{
+        color: #fff;
+        padding: 10px 20px;
+        background: #060;
+        cursor: pointer;
+    }
+    @media screen and (max-width:650px) {
+        .container{
+            grid-template-columns: 1fr;
+            gap: 50px;
+        }
+        .img img , canvas{
+            max-width: 80vw;
+        }
+    }
+  </style>
+
+  <script>
+    let img = document.getElementById('img')
+    let saturate = document.getElementById('saturate')
+    let contrast = document.getElementById('contrast') 
+    let brightness = document.getElementById('brightness')
+    let sepia = document.getElementById('sepia')
+    let grayscale = document.getElementById('grayscale')
+    let Blur = document.getElementById('blur')
+    let hueRotate = document.getElementById('hue-rotate')
+    let dowenload = document.getElementById('dowenload')
+    let upload = document.getElementById('upload')
+    let reset = document.querySelector('span')
+    let imgBox = document.querySelector('.img-box')
+    let canvas = document.getElementById('canvas')
+    let context = canvas.getContext('2d')
+
+    function resetValue(){
+        img.style.filter = 'none'
+        saturate.value = '100'
+        contrast.value = '100'
+        brightness.value = '100'
+        sepia.value = '0'
+        grayscale.value = '0'
+        Blur.value = '0'
+        hueRotate.value = '0'
+    }
+
+    window.onload = function(){
+        dowenload.style.display = 'none'
+        reset.style.display = 'none'
+        imgBox.style.display = 'none'
+    }
+
+    upload.onchange = function(){
+        resetValue()
+        dowenload.style.display = 'block'
+        reset.style.display = 'block'
+        imgBox.style.display = 'block'
+        let file = new FileReader()
+        file.readAsDataURL(upload.files[0])
+        file.onload = function(){
+            img.src = file.result
+        }
+        img.onload = function(){
+            canvas.width = img.width
+            canvas.height = img.height
+            context.drawImage(img,0,0,canvas.width,canvas.height)
+            img.style.display = 'none'
+        }
+    }
+    let filters = document.querySelectorAll('ul li input')
+    filters.forEach(filter => {
+        filter.addEventListener("input",function(){
+            context.filter = `
+                saturate(${saturate.value}%)
+                contrast(${contrast.value}%)
+                brightness(${brightness.value}%)
+                sepia(${sepia.value}%)
+                grayscale(${grayscale.value})
+                blur(${Blur.value}px)
+                hue-rotate(${hueRotate.value}deg)
+                `
+            context.drawImage(img,0,0,canvas.width,canvas.height)
+        })
+    });
+
+    dowenload.onclick = function(){
+        dowenload.href = canvas.toDataURL()
+    }
+  </script>
+
+  <script src="main.js"></script>
+  
+</body>
+
+</html>
